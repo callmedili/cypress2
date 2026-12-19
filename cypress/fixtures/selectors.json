@@ -1,0 +1,13 @@
+{
+  "auth": {
+    "input": ".login__input",
+    "submit": "form input[type=\"submit\"]"
+  },
+  "booking": {
+    "sessionTime": "13:00",
+    "availableSeat": ".buying-scheme__chair_standart",
+    "selectedSeat": ".buying-scheme__chair_selected",
+    "acceptButton": ".acceptin-button",
+    "ticketHeading": "ЭЛЕКТРОННЫЙ БИЛЕТ"
+  }
+}

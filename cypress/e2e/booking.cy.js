@@ -1,19 +1,37 @@
 describe("Бронирование билета", () => {
   it("Позволяет выбрать место и получить электронный билет", () => {
-    cy.visit("/");
+    cy.fixture("selectors").then((selectors) => {
+      cy.visit("/");
 
-    cy.contains("13:00").click();
+      cy.contains(selectors.booking.sessionTime).click();
 
-    cy.get(".buying-scheme__chair_standart").first().click();
+      // Выбираем свободное место
+      cy.get(".buying-scheme__wrapper")
+        .find(".buying-scheme__chair_standart")
+        .filter(":not(.buying-scheme__chair_taken)")
+        .first()
+        .click();
 
-    cy.get(".buying-scheme__chair_selected").should("exist");
+      // Проверяем выбор места
+      cy.get(".buying-scheme__wrapper")
+        .find(".buying-scheme__chair_selected")
+        .should("exist");
 
-    cy.get(".acceptin-button").click();
+      // Бронируем билет
+      cy.get(selectors.booking.acceptButton).should("be.enabled").click();
 
-    cy.url().should("include", "payment.php");
+      cy.url().should("include", "payment.php");
 
-    cy.get(".acceptin-button").should("be.visible").click();
+      // Получаем электронный билет
+      cy.get(selectors.booking.acceptButton)
+        .should("be.visible")
+        .and("be.enabled")
+        .click();
 
-    cy.get("body").should("not.be.empty");
+      // Проверяем страницу электронного билета
+      cy.url().should("include", "ticket.php");
+
+      cy.get("body").should("contain.text", "Сталкер(1979)");
+    });
   });
 });
