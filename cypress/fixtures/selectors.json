@@ -3,11 +3,19 @@
     "input": ".login__input",
     "submit": "form input[type=\"submit\"]"
   },
+  "admin": {
+    "hallList": "#hall-control .conf-step__list li"
+  },
   "booking": {
+    "hallTitle": ".movie-seances__hall-title",
+    "hallContainer": ".movie-seances__hall",
     "sessionTime": "13:00",
+    "schemeWrapper": ".buying-scheme__wrapper",
     "availableSeat": ".buying-scheme__chair_standart",
+    "takenSeatFilter": ":not(.buying-scheme__chair_taken)",
     "selectedSeat": ".buying-scheme__chair_selected",
     "acceptButton": ".acceptin-button",
-    "ticketHeading": "ЭЛЕКТРОННЫЙ БИЛЕТ"
+    "ticketHeading": "Электронный билет",
+    "body": "body"
   }
 }

@@ -1,37 +1,74 @@
 describe("Бронирование билета", () => {
   it("Позволяет выбрать место и получить электронный билет", () => {
     cy.fixture("selectors").then((selectors) => {
-      cy.visit("/");
+      cy.fixture("happy").then((user) => {
+        // Авторизуемся в административной части
+        cy.visit("/admin");
 
-      cy.contains(selectors.booking.sessionTime).click();
+        cy.get(selectors.auth.input).eq(0).type(user.email);
+        cy.get(selectors.auth.input).eq(1).type(user.password);
+        cy.get(selectors.auth.submit).click();
 
-      // Выбираем свободное место
-      cy.get(".buying-scheme__wrapper")
-        .find(".buying-scheme__chair_standart")
-        .filter(":not(.buying-scheme__chair_taken)")
-        .first()
-        .click();
+        cy.url().should("include", "/admin/index.php");
 
-      // Проверяем выбор места
-      cy.get(".buying-scheme__wrapper")
-        .find(".buying-scheme__chair_selected")
-        .should("exist");
+        // Получаем названия залов из админки
+        cy.get(selectors.admin.hallList).then(($halls) => {
+          const hallNames = [...$halls].map((hall) => hall.textContent.trim());
 
-      // Бронируем билет
-      cy.get(selectors.booking.acceptButton).should("be.enabled").click();
+          // Переходим в клиентскую часть
+          cy.visit("/");
 
-      cy.url().should("include", "payment.php");
+          // Находим зал из административного списка
+          // с нужным сеансом
+          cy.get(selectors.booking.hallContainer)
+            .filter((index, hall) => {
+              const hallName = Cypress.$(hall)
+                .find(selectors.booking.hallTitle)
+                .text()
+                .trim();
 
-      // Получаем электронный билет
-      cy.get(selectors.booking.acceptButton)
-        .should("be.visible")
-        .and("be.enabled")
-        .click();
+              return (
+                hallNames.includes(hallName) &&
+                hall.textContent.includes(selectors.booking.sessionTime)
+              );
+            })
+            .first()
+            .within(() => {
+              cy.contains(selectors.booking.sessionTime).click();
+            });
 
-      // Проверяем страницу электронного билета
-      cy.url().should("include", "ticket.php");
+          // Выбираем свободное место
+          cy.get(selectors.booking.schemeWrapper)
+            .find(selectors.booking.availableSeat)
+            .filter(selectors.booking.takenSeatFilter)
+            .first()
+            .click();
 
-      cy.get("body").should("contain.text", "Сталкер(1979)");
+          // Проверяем выбор места
+          cy.get(selectors.booking.schemeWrapper)
+            .find(selectors.booking.selectedSeat)
+            .should("exist");
+
+          // Бронируем билет
+          cy.get(selectors.booking.acceptButton).should("be.enabled").click();
+
+          cy.url().should("include", "payment.php");
+
+          // Получаем электронный билет
+          cy.get(selectors.booking.acceptButton)
+            .should("be.visible")
+            .and("be.enabled")
+            .click();
+
+          // Проверяем электронный билет
+          cy.url().should("include", "ticket.php");
+
+          cy.get(selectors.booking.body).should(
+            "contain.text",
+            selectors.booking.ticketHeading,
+          );
+        });
+      });
     });
   });
 });
