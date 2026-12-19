@@ -18,8 +18,7 @@ describe("Бронирование билета", () => {
           // Переходим в клиентскую часть
           cy.visit("/");
 
-          // Находим зал из административного списка
-          // с нужным сеансом
+          // Находим зал с доступным сеансом
           cy.get(selectors.booking.hallContainer)
             .filter((index, hall) => {
               const hallName = Cypress.$(hall)
@@ -29,12 +28,16 @@ describe("Бронирование билета", () => {
 
               return (
                 hallNames.includes(hallName) &&
-                hall.textContent.includes(selectors.booking.sessionTime)
+                Cypress.$(hall).find(
+                  ".movie-seances__time:not(.acceptin-button-disabled)",
+                ).length > 0
               );
             })
             .first()
             .within(() => {
-              cy.contains(selectors.booking.sessionTime).click();
+              cy.get(".movie-seances__time:not(.acceptin-button-disabled)")
+                .first()
+                .click();
             });
 
           // Выбираем свободное место

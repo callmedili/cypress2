@@ -4,3 +4,4 @@ cypress/screenshots/
 cypress/downloads/
 .env
 FS21-diplom/
+api-inspect/
