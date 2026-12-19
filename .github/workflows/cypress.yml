@@ -25,6 +25,7 @@ jobs:
           record: true
           parallel: true
           group: Chrome
+          ci-build-id: ${{ github.run_id }}-${{ github.run_attempt }}
         env:
           CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
